@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
+{% load static %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans 'News & Events' %}</li>
+    </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">{{ title }}</h2>
+    {% if request.user.is_superuser %}
+    <a class="btn btn-primary" href="{% url 'add_item' %}">
+        <i class="fas fa-plus"></i> {% trans 'Add New Post' %}
+    </a>
+    {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% if items %}
+        {% for item in items %}
+<div class="col d-flex">
+    <div class="card flex-fill h-100 shadow-sm">
+        <!-- Thumbnail clickable -->
+        {% if item.thumbnail %}
+        <a href="#desc-{{ forloop.counter }}" data-bs-toggle="collapse" style="cursor:pointer;">
+            <img src="{{ item.thumbnail.url }}" class="card-img-top" alt="{{ item.title }}">
+        </a>
+        {% endif %}
+
+        <div class="card-body d-flex flex-column">
+            <!-- Title -->
+            <h5 class="card-title">{{ item.title }}</h5>
+
+            <!-- Hidden description / summary -->
+            {% if item.summary %}
+            <div class="collapse mt-2" id="desc-{{ forloop.counter }}">
+                <p class="card-text">{{ item.summary }}</p>
+                {% if item.link %}
+                <a href="{{ item.link }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">
+                    {% trans "Go to Link" %}
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Read more button -->
+            <button class="btn btn-sm btn-outline-info mt-auto" type="button" data-bs-toggle="collapse"
+                data-bs-target="#desc-{{ forloop.counter }}" aria-expanded="false"
+                aria-controls="desc-{{ forloop.counter }}">
+                {% trans "Read more" %}
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Footer with time and admin dropdown -->
+        <div class="card-footer text-muted d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fa fa-calendar"></i> {{ item.updated_date|timesince }} {% trans "ago" %}
+            </div>
+
+            {% if request.user.is_superuser %}
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenu{{ forloop.counter }}"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    {% trans "Actions" %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenu{{ forloop.counter }}">
+                    <li>
+                        <a class="dropdown-item" href="{% url 'edit_post' pk=item.id %}">
+                            <i class="fas fa-pencil-alt me-1"></i> {% trans 'Edit' %}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'delete_post' pk=item.id %}">
+                            <i class="fas fa-trash-alt me-1"></i> {% trans 'Delete' %}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+    {% else %}
+        <div class="col-12">
+            <h4 class="text-center mt-5 py-5 text-muted">
+                <i class="fa-regular fa-folder-open me-2"></i>
+                {% trans 'School news and events will appear here.' %}
+            </h4>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock content %}

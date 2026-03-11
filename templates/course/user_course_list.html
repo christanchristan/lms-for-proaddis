@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %} {% trans 'My Courses' %} | {% trans 'Learning management system' %}{% endblock title %}
+{% load static %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans 'My Courses' %}</li>
+    </ol>
+</nav>
+
+{% if request.user.is_student %}
+    <div class="title-1">{{ student.program.title }}</div>
+    {% if student.program.summary %}
+        <p>{{ student.program.summary }}</p>
+    {% endif %}
+{% endif %}
+
+{% if request.user.is_lecturer %}
+    <div class="title-1">{% trans 'My Courses' %}</div>
+{% endif %}
+
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'error' %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-1"></i>{{ message }}
+            </div>
+        {% else %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-1"></i>{{ message }}
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% if request.user.is_student %}
+<div class="mt-3">
+    <h6 class="fw-bold text-primary"><u>{% trans 'Taken Courses:' %}</u></h6>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+        {% for course in taken_courses %}
+        <div class="col d-flex">
+            <div class="card flex-fill shadow-sm h-100">
+                <!-- Thumbnail -->
+                <a href="{{ course.course.get_absolute_url }}">
+                    {% if course.course.thumbnail %}
+                        <img src="{{ course.course.thumbnail.url }}" class="card-img-top" alt="{{ course.course.title }}" style="height:200px; object-fit:cover;">
+                    {% else %}
+                        <img src="{% static 'img/dj-lmssf.png' %}" class="card-img-top" alt="{{ course.course.title }}" style="height:200px; object-fit:cover;">
+                    {% endif %}
+                </a>
+                <!-- Course name -->
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-center">{{ course.course.title }}</h5>
+                    <p class="text-center mb-1">
+                        <small class="text-muted">{{ course.course.code }} | {{ course.course.credit }} Cr.Hr | {{ course.course.year }} | {{ course.course.semester }}</small>
+                    </p>
+                    <p class="text-center mb-0">
+                        {% if course.course.is_current_semester %}
+                            <span class="badge bg-success">{% trans 'Current Semester' %}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{% trans 'Past Semester' %}</span>
+                        {% endif %}
+                    </p>
+                    <p class="text-center mt-2 text-success"><i class="fas fa-check-circle me-1"></i>{% trans 'Taken' %}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <h6 class="fw-bold text-primary"><u>{% trans 'All Courses:' %}</u></h6>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+        {% for course in courses %}
+        <div class="col d-flex">
+            <div class="card flex-fill shadow-sm h-100">
+                <!-- Thumbnail -->
+                <a href="{{ course.get_absolute_url }}">
+                    {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height:200px; object-fit:cover;">
+                    {% else %}
+                        <img src="{% static 'img/dj-lmssf.png' %}" class="card-img-top" alt="{{ course.title }}" style="height:200px; object-fit:cover;">
+                    {% endif %}
+                </a>
+                <!-- Course name -->
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-center">{{ course.title }}</h5>
+                     <p class="text-center mb-0">
+                        <small class="text-muted">{{ course.code }} | {{ course.credit }} Cr.Hr | {{ course.year }} | {{ course.semester }}</small>
+                  
+                        {% if course.is_current_semester %}
+                            <span class="badge bg-success">{% trans 'Current Semester' %}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{% trans 'Past Semester' %}</span>
+                        {% endif %}
+                    </p>
+
+
+
+                       
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if courses.paginator.page_range|length > 1 %}
+<div class="content-center mt-3">
+    <div class="pagination">
+        <a href="?page=1">&laquo;</a>
+        {% for i in courses.paginator.page_range %}
+            {% if i == courses.number %}
+                <a class="pagination-active" href="?page={{ i }}"><b>{{ i }}</b></a>
+            {% else %}
+                <a href="?page={{ i }}">{{ i }}</a>
+            {% endif %}
+        {% endfor %}
+        <a href="?page={{ courses.paginator.num_pages }}">&raquo;</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock content %}

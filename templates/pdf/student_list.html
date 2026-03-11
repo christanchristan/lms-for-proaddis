@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h3>Students List</h3>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>ID No.</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Program</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for student in students %}
+        <tr>
+
+            <td>{{ forloop.counter }}</td>
+
+            <td>{{ student.username }}</td>
+
+            <td>
+                {{ student.first_name }} {{ student.last_name }}
+            </td>
+
+            <td>{{ student.email }}</td>
+
+            <td>{{ student.program }}</td>
+
+            <td>
+                <button
+                    id="status-{{ student.id }}"
+                    class="btn btn-sm {% if student.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                    onclick="toggleStatus({{ student.id }})"
+                >
+                    {% if student.is_active %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </button>
+            </td>
+
+            <td>
+                <a href="#" class="btn btn-primary btn-sm">
+                    Edit
+                </a>
+            </td>
+
+        </tr>
+        {% endfor %}
+    </tbody>
+
+</table>
+
+</div>
+
+<script>
+
+function toggleStatus(userId){
+
+fetch(`/toggle-status/${userId}/`)
+.then(response => response.json())
+.then(data => {
+
+let btn = document.getElementById("status-"+userId);
+
+if(data.status == true){
+
+btn.innerHTML = "Active"
+btn.classList.remove("btn-danger")
+btn.classList.add("btn-success")
+
+}else{
+
+btn.innerHTML = "Inactive"
+btn.classList.remove("btn-success")
+btn.classList.add("btn-danger")
+
+}
+
+})
+
+}
+
+</script>
+
+{% endblock %}

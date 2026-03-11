@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans 'Admin Panel' %}</li>
+    </ol>
+</nav>  
+
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="page-title"><i class="fas fa-user-tie me-2"></i>{% trans 'Admin Panel' %}</h2>
+</div>
+
+<!-- Pending Students Notification -->
+{% if pending_students > 0 %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center shadow-sm rounded mb-4">
+    <div>
+        🔔 <strong>{{ pending_students }}</strong> student(s) are waiting for approval.
+    </div>
+    <a href="{% url 'student_list' %}" class="btn btn-sm btn-dark">
+        Review Now
+    </a>
+</div>
+{% endif %}
+
+<!-- Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} shadow-sm rounded">
+            <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} me-2"></i>{{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Admin Panel Cards -->
+<div class="row g-4 mt-3">
+
+    <!-- Left Column -->
+    <div class="col-md-6">
+        <!-- Manage Lecturers -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'lecturer_list' %}">{% trans 'Lecturers' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) lecturers</p>
+            </div>
+        </div>
+
+        <!-- Manage Students -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'student_list' %}">{% trans 'Students' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'students' %}</p>
+            </div>
+        </div>
+
+        <!-- Manage Sessions -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'session_list' %}">{% trans 'Sessions' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'sessions' %}</p>
+            </div>
+        </div>
+
+        <!-- Manage Semesters -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'semester_list' %}">{% trans 'Semesters' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'semesters' %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-md-6">
+
+        <!-- Course Add & Drop Switch -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>{% trans 'Course Add & Drop' %}</div>
+                <label class="switch switch-text switch-success switch-pill m-0">
+                    <input type="checkbox" class="switch-input" checked>
+                    <span data-on="On" data-off="Off" class="switch-label"></span>
+                    <span class="switch-handle"></span>
+                </label>
+            </div>
+            <div class="card-footer text-muted">
+                {% trans 'Switch' %} 
+                <i class="info-text py-0 px-2 bg-success text-light">ON</i> or 
+                <i class="info-text py-0 px-2 bg-danger text-light">OFF</i>
+            </div>
+        </div>
+
+        <!-- Manage Programs & Courses -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'programs' %}">{% trans 'Programs & Courses' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'programs' %}</p>
+            </div>
+        </div>
+
+        <!-- Manage Course Allocations -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'course_allocation_view' %}">{% trans 'Course Allocations' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'course allocations' %}</p>
+            </div>
+        </div>
+
+        <!-- Manage News & Events -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{% trans 'Manage' %} <a class="link" href="{% url 'home' %}">{% trans 'News & Events' %} &raquo;</a></h5>
+                <p class="text-muted mb-0">CRUD (Create, Retrieve, Update & Delete) {% trans 'News & Events' %}</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

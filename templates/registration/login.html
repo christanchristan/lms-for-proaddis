@@ -1,0 +1,198 @@
+{% extends 'registration/registration_base.html' %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+{% trans 'ProEventAddis Acadamy LMS- Login' %}
+{% endblock title %}
+
+{% block content %}
+
+<style>
+/* Background */
+body{
+    background:#f4f6fb;
+}
+
+/* Center full height */
+.authincation{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+}
+
+/* Login Card */
+.authincation-content{
+    background:#ffffff;
+    border-radius:10px;
+    padding:35px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* Inputs */
+.form-control{
+    height:48px;
+    border-radius:6px;
+}
+
+/* Button style */
+#login-btn{
+    background:#ff8c1a;
+    border:none;
+    height:48px;
+    border-radius:6px;
+    font-weight:600;
+}
+
+#login-btn:hover{
+    background:#e67e00;
+}
+</style>
+
+<div class="authincation h-100">
+    <div class="container h-100">
+        <div class="row justify-content-center h-100 align-items-center">
+            <div class="col-md-6 col-lg-5">
+
+                <div class="authincation-content">
+                    <div class="auth-form">
+
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-lock me-2"></i>
+                            {% trans 'Sign in your account' %}
+                        </h4>
+
+                        <form action="" method="POST" id="login-form">
+                            {% csrf_token %}
+
+                            <!-- ID NUMBER -->
+                            <div class="form-group mb-3">
+                                <label for="username_id">
+                                    <strong>{% trans 'ID Number' %}</strong>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="username"
+                                    id="username_id"
+                                    class="form-control"
+                                    required
+                                >
+
+                                <div id="message-wrapper"></div>
+                            </div>
+
+                            <!-- PASSWORD -->
+                            <div class="form-group mb-3">
+                                <label for="password_id">
+                                    <strong>{% trans 'Password' %}</strong>
+                                </label>
+
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="password_id"
+                                    class="form-control"
+                                    required
+                                >
+                            </div>
+
+                            <!-- ERRORS -->
+                            {% if form.errors %}
+                            <div class="alert alert-danger mt-2">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {% trans 'Invalid ID & Password.' %}
+                            </div>
+                            {% endif %}
+
+                            <!-- ACTION ROW -->
+                            <div class="form-row d-flex justify-content-between mt-4 mb-2">
+
+                                <div class="form-check">
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input"
+                                        id="remember_me"
+                                    >
+                                    <label class="form-check-label" for="remember_me">
+                                        {% trans 'Remember my preference' %}
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <a href="{% url 'password_reset' %}">
+                                        {% trans 'Forgot Password?' %}
+                                    </a>
+                                </div>
+
+                            </div>
+
+                            <!-- SUBMIT -->
+                            <div class="text-center mt-3">
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary w-100"
+                                    id="login-btn"
+                                >
+                                    <i class="fas fa-sign-in-alt me-1"></i>
+                                    {% trans 'Sign me in' %}
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+
+{% block js %}
+<script>
+$('#login-form').submit(function () {
+    $('#login-btn').addClass('disabled')
+    $('#login-btn').html('<i class="fas fa-sign-in-alt"></i> Signing you in...')
+})
+
+$("#username_id").on("input", function () {
+
+    let username = $(this).val();
+
+    $.ajax({
+        url: "/accounts/ajax/validate-username/",
+        data: {
+            username: username
+        },
+        dataType: 'json',
+
+        success: function (data) {
+
+            if (data.is_taken) {
+                $('#message-wrapper').html(
+                    `<p class="my-2 text-danger">
+                        <span class="p-2 d-block">
+                            <b>${username}</b> already exists
+                        </span>
+                    </p>`
+                )
+            } else {
+                $('#message-wrapper').html(
+                    `<p class="my-2 text-success">
+                        <span class="p-2 d-block">
+                            <b>${username}</b> is valid
+                        </span>
+                    </p>`
+                )
+            }
+
+        }
+    })
+
+})
+</script>
+{% endblock js %}

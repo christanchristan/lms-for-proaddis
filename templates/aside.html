@@ -1,0 +1,298 @@
+{% load static %}
+{% load i18n %}
+
+<style>
+
+#side-nav {
+    background-color: #1e3a5f;  /* change this color */
+}
+
+
+/* ===== SIDEBAR BACKGROUND ===== */
+
+/* ===== SIDEBAR BACKGROUND ===== */
+
+
+
+/* Make top header and sidebar links flush with no gap */
+.top-side {
+    margin: 0;        /* remove any default margin */
+    padding: 15px 0;  /* internal padding for header content */
+}
+
+.sidebar-menu {
+    margin: 0;       /* remove default <ul> margin */
+    padding: 0;      /* remove default <ul> padding */
+    list-style: none;
+}
+
+.sidebar-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 25px;
+    color: #ffffff;   /* ✅ WHITE TEXT */
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+/* Keep icons white too */
+.sidebar-menu li a i {
+    color: #ffffff;
+}
+.sidebar-menu li a {
+    color: #ffffff !important;
+}
+
+/* Make icons white */
+.sidebar-menu li a i {
+    color: #ffffff !important;
+}
+
+/* Make section text (→ Others) white */
+.sidebar-menu p,
+.sidebar-section {
+    color: #ffffff !important;
+}
+/* Icons */
+.sidebar-menu li a i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* Hover Effect */
+.sidebar-menu li a:hover {
+    background-color: #294b75;
+    color: #ffffff;
+}
+
+/* Active Item */
+.sidebar-menu li.active a {
+    background-color: #16324f;
+    color: #ffffff;
+    border-left: 4px solid #4da3ff;
+}
+
+
+/* Remove default browser spacing */
+body, html {
+    margin: 0;
+    padding: 0;
+}
+
+/* Remove spacing around sidebar container */
+.sidebar-menu {
+    margin: 0;
+    padding: 0;
+}
+
+/* If sidebar is inside a wrapper/container */
+.sidebar-wrapper {
+    margin: 0;
+    padding: 0;
+}
+
+/* Remove unwanted right gap */
+.sidebar-menu {
+    width: 100%;
+}
+
+/* Remove space under header */
+.sidebar-header {
+    margin: 0;
+    padding: 0;
+}
+/* Section Title (Others) */
+.sidebar-section {
+    color: #9fb3c8;
+    font-size: 13px;
+    margin: 20px 25px 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.main-content {
+    margin-left: 260px;
+    padding: 0;
+}
+
+
+</style>
+
+<div id="side-nav">
+	<div class="main-menu">
+	
+	
+<div class="top-side text-center py-1" style="background:#ff8c1a;">
+    
+    <div class="desktop-hide">
+        <div  class="sidebar-menu" class="toggle-btn" onclick="toggleSidebar()">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+
+    <a href="/">
+        <img src="{% static 'img/dj-lmssf.png' %}" width="190px" alt="Logo Django LMS">
+    </a>
+
+    <p  class="text-white mt-2">
+        <mark style="background:none;color:white;">
+            <i class="far fa-hand-point-right"></i>
+            {{ request.user.get_user_role }}
+        </mark>
+    </p >
+	
+
+		{% url 'home' as hom %} {% url 'dashboard' as dash %} {% url 'profile' as prof %}
+		{% url 'lecturer_list' as lec %}
+		{% url 'student_list' as stu %} {% url 'course_allocation_view' as cav %}
+		{% url 'programs' as pro %} {% url 'session_list' as sess %} {% url 'semester_list' as sem %}
+		{% url 'add_score' as ascore %} {% url 'grade_results' as vr %}{% url 'ass_results' as ar %}
+		{% url 'course_registration' as cr %} {% url 'edit_profile' as ep %} {% url 'change_password' as cp %}
+		{% url 'quiz_progress' as qpr %} {% url 'quiz_marking' as qce %} {% url 'user_course_list' as ucl %}
+		{% url 'admin_panel' as admin_p %}
+		
+
+</div>
+<div style="background-color: #1e3a5f;  ">
+
+
+
+
+
+
+
+		<ul   class="sidebar-menu"   >
+			
+			{% if request.user.is_superuser %}
+			<li class="{% if request.path == dash %}active{% endif %}">
+				<a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt"></i>{% trans 'Dashboard' %}</a>
+			</li>
+			{% endif %}
+			<li class="{% if request.path == hom %}active{% endif %}">
+				<a href="{% url 'home' %}"><i class="fas fa-home"></i>{% trans 'Home' %}</a>
+			</li>
+			<li class="{% if request.path == prof %}active{% endif %}">
+				<a href="{% url 'profile' %}"><i class="fas fa-user"></i>{% trans 'Profile' %}</a>
+			</li>
+
+			{% if request.user.is_superuser %}
+			<li class="{% if request.path == admin_p %}active{% endif %}">
+				<a href="{% url 'admin_panel' %}"><i class="fas fa-user-tie"></i>{% trans 'Admin Panel' %}</a>
+			</li>
+			<li class="{% if request.path == lec %}active{% endif %}">
+				<a href="{% url 'lecturer_list' %}"><i class="fas fa-chalkboard-teacher"></i>{% trans 'Lecturers' %}</a>
+			</li>
+			<li class="{% if request.path == stu %}active{% endif %}">
+				<a href="{% url 'student_list' %}"><i class="fas fa-user-graduate"></i>{% trans 'Students' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_lecturer or request.user.is_student %}
+			<li class="{% if request.path == ucl %}active{% endif %}">
+				<a href="{% url 'user_course_list' %}"><i class="fas fa-book"></i>{% trans 'My Courses' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_superuser %}
+			<li class="{% if request.path == pro %}active{% endif %}">
+				<a href="{% url 'programs' %}"><i class="fas fa-book-open"></i>{% trans 'Programs & Courses' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_superuser or request.user.is_lecturer %}
+			<li class="{% if request.path == qce %}active{% endif %}">
+				<a href="{% url 'quiz_marking' %}"><i class="fas fa-check-double"></i>{% trans 'Complete Exams' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_superuser %}
+			<li class="{% if request.path == qpr %}active{% endif %}">
+				<a href="{% url 'quiz_progress' %}"><i class="fas fa-record-vinyl"></i>{% trans 'Quiz Progress Rec' %}</a>
+			</li>
+			<li class="{% if request.path == cav %}active{% endif %}">
+				<a href="{% url 'course_allocation_view' %}"><i class="fas fa-tasks"></i>{% trans 'Course Allocation' %}</a>
+			</li>
+			<li class="{% if request.path == sess %}active{% endif %}">
+				<a href="{% url 'session_list' %}"><i class="fas fa-calendar-week"></i>{% trans 'Manage Session' %}</a>
+			</li>
+			<li class="{% if request.path == sem %}active{% endif %}">
+				<a href="{% url 'semester_list' %}"><i class="fas fa-calendar-alt"></i>{% trans 'Manage Semester' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_lecturer %}
+			<li class="{% if request.path == ascore %}active{% endif %}">
+				<a href="{% url 'add_score' %}"><i class="fas fa-table"></i>{% trans 'Manage Score' %}</a>
+			</li>
+			{% endif %}
+
+			{% if request.user.is_student %}
+			<li class="{% if request.path == qpr %}active{% endif %}">
+				<a href="{% url 'quiz_progress' %}"><i class="fas fa-record-vinyl"></i>{% trans 'Quiz Progress Rec' %}</a>
+			</li>
+			<li class="{% if request.path == vr %}active{% endif %}">
+				<a href="{% url 'grade_results' %}"><i class="fa fa-spell-check"></i>{% trans 'Grade Results' %}</a>
+			</li>
+			<li class="{% if request.path == ar %}active{% endif %}">
+				<a href="{% url 'ass_results' %}"><i class="fa fa-list-ol"></i> {% trans 'Assesment Results' %}</a>
+			</li>
+			<li class="{% if request.path == cr %}active{% endif %}">
+				<a href="{% url 'course_registration' %}"><i class="fas fa-plus"></i>{% trans 'Add' %} &amp;{% trans 'Drop Course' %}</a>
+			</li>
+			{% endif %}
+			<br />
+			<p class="ml-3">&RightArrow; Others</p>
+			<li class="{% if request.path == ep %}active{% endif %}">
+				<a href="{% url 'edit_profile' %}"><i class="fas fa-cogs"></i>{% trans 'Account Setting' %}</a>
+			</li>
+			<li class="{% if request.path == cp %}active{% endif %}">
+				<a href="{% url 'change_password' %}"><i class="fas fa-key"></i>{% trans 'Change Password' %}</a>
+			</li>
+		
+
+
+
+
+	<footer  style="background-color: #1e3a5f;  "  class="card-footer mt-5 pt-3 pb-5 px-2">
+		<div    class="sidebar-menu" style="background-color: #1e3a5f;>
+				
+
+			<form action="{% url 'set_language' %}" method="post" id="lang-form">{% csrf_token %}
+				<input name="next" type="hidden" value="{{ redirect_to }}">
+				<select class="small" name="language" id="lang-select">
+					{% get_current_language as LANGUAGE_CODE %}
+					{% get_available_languages as LANGUAGES %}
+					{% get_language_info_list for LANGUAGES as languages %}
+					{% for language in languages %}
+						<option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>
+							{{ language.name_local }} ({{ language.code }})
+						</option>
+					{% endfor %}
+				</select>
+			</form>
+</ul>
+			<p class="small m-0">
+				{% trans 'Read our' %} <a href="#"> {% trans 'Privacy' %} </a> {% trans 'and' %} <a href="#"> {% trans 'Terms of use.' %}' </a>
+				<br />Django LMS &copy; <script>document.write(new Date().getFullYear());</script>
+				<br />
+			</p>
+			<a href="https://waliadigitalsolution.com" class="btn btn-sm btn-dark mx-auto" target="_blank">
+				{% trans '⭐️ Devloped by Waliadigitalsolution.com' %}
+			</a>
+		</div>
+	</footer>
+</div>
+	</div>
+
+{% block js %}
+<script>
+	document.getElementById("lang-select").addEventListener("change", function() {
+		console.log("Changed!")
+    	document.getElementById("lang-form").submit();  // Submit the form programmatically
+	});
+</script>
+{% endblock js %}  </div>

@@ -1,0 +1,261 @@
+{% extends 'registration/registration_base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Register | Learning management system' %}{% endblock title %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<style>
+/* ===== Page Background ===== */
+body {
+    background: #f5f7fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ===== Container Card ===== */
+.container.register-card {
+    max-width: 900px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    padding: 30px;
+    margin-top: 50px;
+    margin-bottom: 50px;
+}
+
+/* ===== Header Gradient ===== */
+.register-header {
+    background: linear-gradient(135deg, #1e3a5f, #1e6fbf);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* ===== Section Titles ===== */
+.register-section-title {
+    background: #f1f5f9;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: #1e3a5f;
+}
+
+/* ===== Form Fields ===== */
+.form-label {
+    font-weight: 500;
+    color: #333;
+}
+input.form-control, select.form-control {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    transition: all 0.3s;
+}
+input.form-control:focus, select.form-control:focus {
+    border-color: #1e3a5f;
+    box-shadow: 0 0 5px rgba(30,58,95,0.3);
+}
+
+/* ===== Buttons ===== */
+.btn-primary {
+    background: #1e3a5f;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.btn-primary:hover {
+    background: #1e6fbf;
+}
+
+/* ===== Username Message ===== */
+#message-wrapper p {
+    margin: 5px 0;
+    font-size: 0.9rem;
+}
+
+/* ===== Error Messages ===== */
+.text-danger {
+    background: #fee2e2;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* ===== Links ===== */
+a.link {
+    color: #1e3a5f;
+    font-weight: 500;
+    text-decoration: underline;
+}
+a.link:hover {
+    color: #1e6fbf;
+}
+
+/* ===== Responsive Adjustments ===== */
+@media(max-width: 991px){
+    .register-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="container register-card">
+  
+  <div class="register-header">
+      <h1 class="lead my-0">
+        <i class="fas fa-lock mr-2"></i>{% trans 'Create Your Account' %}
+      </h1>
+  </div>
+
+{% if messages %}
+<div class="mt-3">
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+  <!-- NOTE: enctype for file upload -->
+  <form action="" method="POST" id="login-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row">
+          <!-- LEFT COLUMN: Login Info -->
+          <div class="col-lg-6">
+            <h2 class="register-section-title">{% trans 'Login Info' %}</h2>
+            <div class="mb-3">
+                <label for="username_id" class="form-label">{{ form.username.label }}</label>
+                {{ form.username }}
+                <div id="message-wrapper"></div>
+            </div>
+            
+            <div class="mb-6">
+                <label for="email_id" class="form-label">{{ form.email.label }}</label>
+                {{ form.email }}
+            </div>
+            <div class="mb-3">
+             
+               {{ form.password1|as_crispy_field }}
+
+            </div><br>
+
+            <div class="mb-3">
+               
+              {{ form.password2|as_crispy_field }}
+            </div>
+
+            <!-- NEW: Payment Receipt Upload -->
+          
+            <!-- Add this just above the "Payment Receipt Upload" section in the LEFT COLUMN -->
+<div class="mb-4">
+    <h5 class="register-section-title">{% trans 'Payment Info' %}</h5>
+    <p>Please send your payment to one of the following accounts and upload the receipt below:</p>
+    <ul>
+        <li><strong>Telebirr:</strong> 0912XXXXXX</li>
+        <li><strong>eBirr:</strong> 0944XXXXXX</li>
+        <li><strong>Bank Transfer:</strong> Bank Name, Account No: XXXXXXXX</li>
+    </ul>
+</div>
+
+  <div class="mb-3">
+                <label for="receipt_id" class="form-label">{{ form.receipt.label }}</label>
+                {{ form.receipt }}
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Personal Info -->
+          <div class="col-lg-6">
+            <h2 class="register-section-title">{% trans 'Personal Info' %}</h2>
+            <div class="mb-3">
+                <label for="address_id" class="form-label">{{ form.address.label }}</label>
+                {{ form.address }}
+            </div>
+            <div class="mb-3">
+                <label for="phone_id" class="form-label">{{ form.phone.label }}</label>
+                {{ form.phone }}
+            </div>
+            <div class="mb-3">
+                <label for="first_name_id" class="form-label">{{ form.first_name.label }}</label>
+                {{ form.first_name }}
+            </div>
+            <div class="mb-3">
+                <label for="last_name_id" class="form-label">{{ form.last_name.label }}</label>
+                {{ form.last_name }}
+            </div>
+            <div class="mb-3">
+                <label for="gender_id" class="form-label">{{ form.gender.label }}</label>
+                {{ form.gender }}
+            </div>
+            <div class="mb-3">
+                <label for="level_id" class="form-label">{{ form.level.label }}</label>
+                {{ form.level }}
+            </div>
+            <div class="mb-3">
+                <label for="program_id" class="form-label">{{ form.program.label }}</label>
+                {{ form.program }}
+            </div>
+          </div>
+      </div>
+
+      {% if form.errors %}
+            <p class="text-danger my-2">
+              <i class="fas fa-exclamation-circle"></i>{% trans 'Please correct the errors above.' %}
+            </p>
+      {% endif %}
+
+      <div class="text-center mt-4">
+          <button type="submit" class="btn btn-primary btn-lg" id="login-btn">
+            <i class="fas fa-sign-in-alt"></i> <small>{% trans 'SIGN UP & PAY' %}</small>
+          </button>
+      </div>
+  </form>
+
+  <div class="text-center mt-3">
+      <span> {% trans 'Already Registered?' %} </span><a href="{% url 'login' %}" class="link">{% trans 'Login' %}</a>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block js %}
+
+<script>
+  const loginFormEl = document.getElementById('login-form');
+  const loginBtnEl = document.getElementById('login-btn');
+
+  loginFormEl.addEventListener('submit', () => {
+    loginBtnEl.innerHTML = '<i class="fas fa-sign-in-alt"></i> Signing you in...';
+    loginBtnEl.classList.add("disabled");
+  });
+
+  // Username AJAX validation
+  $("#username_id").on("input", function () {
+    const username = $(this).val();
+    $.ajax({
+      url: "/accounts/ajax/validate-username/",
+      data: { username: username },
+      dataType: 'json',
+      success: function (data) {
+        if (data.is_taken) {
+          $('#message-wrapper').html(
+            `<p class="my-2 text-danger"><b>${username}</b> already taken :( try another one</p>`
+          );
+        } else {
+          $('#message-wrapper').html(
+            `<p class="my-2 text-success"><b>${username}</b> is valid ✅</p>`
+          );
+        }
+      }
+    });
+  });
+</script>
+
+{% endblock %}

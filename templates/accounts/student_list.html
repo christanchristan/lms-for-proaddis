@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="/">{% trans 'Home' %}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% trans 'Students' %}
+        </li>
+    </ol>
+</nav>
+
+
+
+{% if request.user.is_superuser %}
+<div class="manage-wrap">
+    <a class="btn btn-sm btn-primary" href="{% url 'add_student' %}">
+        <i class="fas fa-plus"></i> {% trans 'Add Student' %}
+    </a>
+
+    <a class="btn btn-sm btn-primary" target="_blank" href="{% url 'student_list_pdf' %}">
+        <i class="fas fa-download"></i> {% trans 'Download pdf' %}
+    </a>
+</div>
+{% endif %}
+
+<div class="title-1">
+    <i class="fas fa-user-graduate"></i> {% trans 'Students' %}
+</div>
+
+<br>
+<br>
+
+{% include 'snippets/messages.html' %}
+{% include 'snippets/filter_form.html' %}
+
+<div class="table-responsive table-shadow table-light table-striped m-0 mt-4">
+<table class="table">
+
+<thead>
+<tr>
+    <th>#</th>
+    <th>{% trans 'ID No.' %}</th>
+    <th>{% trans 'Full Name' %}</th>
+    <th>{% trans 'Email' %}</th>
+    <th>{% trans 'Program' %}</th>
+    <th>{% trans 'Status' %}</th>
+    <th>{% trans 'Approval' %}</th>
+    {% if request.user.is_superuser %}
+    <th>{% trans 'Action' %}</th>
+    {% endif %}
+</tr>
+</thead>
+
+<tbody>
+{% for student in filter.qs %}
+<tr>
+    <td>{{ forloop.counter }}.</td>
+    <td>{{ student.student.username }}</td>
+    <td>
+        <a href="{% url 'profile_single' student.student.id %}">
+            {{ student.student.get_full_name }}
+        </a>
+    </td>
+    <td>{{ student.student.email }}</td>
+    <td>{{ student.program }}</td>
+
+    <!-- Status Button -->
+    <td>
+        <button
+            id="status-{{ student.student.id }}"
+            class="btn btn-sm {% if student.student.is_active %}btn-success{% else %}btn-danger{% endif %}"
+            onclick="toggleStatus('{{ student.student.id }}')">
+            {% if student.student.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}
+        </button>
+    </td>
+
+    <!-- Approval Button -->
+    <td>
+        <button
+            id="approval-{{ student.student.id }}"
+            class="btn btn-sm {% if student.student.is_approved %}btn-success{% else %}btn-warning{% endif %}"
+            onclick="toggleApproval('{{ student.student.id }}')">
+            {% if student.student.is_approved %}{% trans "Approved" %}{% else %}{% trans "Pending" %}{% endif %}
+        </button>
+    </td>
+
+    <!-- Action dropdown -->
+    {% if request.user.is_superuser %}
+    <td>
+        <div class="dropdown">
+            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown">
+                <i class="fa fa-ellipsis-vertical"></i>
+            </button>
+            <ul class="dropdown-menu position-fixed">
+                <li>
+                    <a class="dropdown-item" href="{% url 'student_edit' student.student.pk %}">
+                        <i class="fas fa-edit"></i> {% trans 'Update' %}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" target="_blank" href="{% url 'profile_single' student.student.id %}?download_pdf=1">
+                        <i class="fas fa-download"></i> {% trans 'Download PDF' %}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger" href="{% url 'student_delete' student.pk %}">
+                        <i class="fas fa-trash-alt"></i> {% trans 'Delete' %}
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </td>
+    {% endif %}
+</tr>
+
+{% empty %}
+<tr>
+    <td colspan="8">
+        <span class="text-danger">
+            {% trans 'No Student.' %}
+            {% if request.user.is_superuser %}
+                <a href="{% url 'add_student' %}">
+                    <i class="primary" style="font-size:22px;">{% trans 'Add Student Now.' %}</i>
+                </a>
+            {% endif %}
+        </span>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<script>
+
+
+
+
+function toggleApproval(studentId) {
+   fetch("{% url 'toggle_approval' 0 %}".replace("0", studentId))
+.then(response => response.json())
+
+.then(data => {
+
+let btn = document.getElementById("approval-" + studentId);
+
+if(data.status){
+
+btn.innerHTML = "Approved";
+btn.classList.remove("btn-danger");
+btn.classList.add("btn-success");
+
+}else{
+
+btn.innerHTML = "Pending";
+btn.classList.remove("btn-success");
+btn.classList.add("btn-warning", "text-dark");
+
+}
+
+})
+
+  
+}
+
+
+
+
+function toggleStatus(userId){
+
+fetch("{% url 'toggle_status' 0 %}".replace("0", userId))
+
+.then(response => response.json())
+
+.then(data => {
+
+let btn = document.getElementById("status-" + userId);
+
+if(data.status){
+
+btn.innerHTML = "Active";
+btn.classList.remove("btn-danger");
+btn.classList.add("btn-success");
+
+}else{
+
+btn.innerHTML = "Inactive";
+btn.classList.remove("btn-success");
+btn.classList.add("btn-danger");
+
+}
+
+})
+
+}
+
+
+</script>
+
+{% endblock content %}
